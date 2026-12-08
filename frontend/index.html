@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ScamGuard AI | Cyber Security</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<main class="app-container">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="logo">
+            <div class="logo-icon">🛡</div>
+
+            <div>
+                <h2>SCAMGUARD<span> AI</span></h2>
+                <p>CYBER THREAT INTELLIGENCE</p>
+            </div>
+        </div>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            SYSTEM ONLINE
+        </div>
+
+    </header>
+
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="hero-tag">
+            <span>●</span> AI SECURITY ENGINE
+        </div>
+
+        <h1>
+            DETECT THREATS.<br>
+            <span>STAY PROTECTED.</span>
+        </h1>
+
+        <p>
+            Analyze suspicious SMS, WhatsApp messages and emails using rule-based signals and Gemini AI.
+        </p>
+
+    </section>
+
+
+    <!-- SESSION OVERVIEW -->
+    <section class="overview" aria-label="Session scan statistics">
+        <article class="stat-card">
+            <span class="stat-icon">⌕</span>
+            <div><p class="stat-label">TOTAL SCANS</p><strong id="totalScans">0</strong></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon danger-icon">⚠</span>
+            <div><p class="stat-label">THREATS FLAGGED</p><strong id="threatScans">0</strong></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon safe-icon">✓</span>
+            <div><p class="stat-label">NO FLAGS FOUND</p><strong id="safeScans">0</strong></div>
+        </article>
+    </section>
+    <p class="stats-note">Session statistics reset when this page is refreshed.</p>
+
+    <!-- ANALYZER -->
+
+    <section class="analyzer-card">
+
+        <div class="card-header">
+
+            <div>
+                <div class="terminal-label">
+                    // THREAT ANALYSIS MODULE
+                </div>
+
+                <h3>Message Scanner</h3>
+
+                <p>Enter suspicious content for security analysis.</p>
+            </div>
+
+            <div class="scanner-icon">⌘</div>
+
+        </div>
+
+
+        <label for="message">INPUT MESSAGE</label>
+
+        <textarea
+            id="message"
+            maxlength="10000"
+            placeholder="Paste suspicious SMS, WhatsApp message, email or text here..."
+            aria-describedby="inputHint"
+        ></textarea>
+
+
+        <div class="input-footer">
+
+            <span id="inputHint">MESSAGES MAY BE SENT TO GOOGLE GEMINI FOR ANALYSIS</span>
+            <span id="charCount">0 / 10000</span>
+
+        </div>
+
+
+        <div class="action-row">
+            <button id="analyzeBtn" class="primary-button" type="button">
+                <span aria-hidden="true">⌕</span> INITIATE SCAN <span aria-hidden="true">→</span>
+            </button>
+            <button id="clearBtn" class="secondary-button" type="button">CLEAR</button>
+        </div>
+
+
+        <!-- RESULT -->
+
+        <div id="result" aria-live="polite" aria-atomic="true"></div>
+
+    </section>
+
+
+    <!-- RECENT SCANS -->
+    <section class="history-section">
+        <div class="section-heading">
+            <div><div class="terminal-label">// RECENT ACTIVITY</div><h3>Recent Scans</h3></div>
+            <span class="history-count" id="historyCount">0 scans</span>
+        </div>
+        <div id="historyList" class="history-list">
+            <p class="empty-history">Your recent scan results will appear here during this session.</p>
+        </div>
+    </section>
+
+    <!-- SECURITY FEATURES -->
+
+    <section class="features">
+
+        <div class="feature-card">
+
+            <div class="feature-icon green">⌕</div>
+
+            <h4>THREAT DETECTION</h4>
+
+            <p>
+                Identifies suspicious keywords,
+                links and scam patterns.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon blue">⌘</div>
+
+            <h4>AI INTELLIGENCE</h4>
+
+            <p>
+                AI-powered analysis for
+                suspicious message classification.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon purple">◈</div>
+
+            <h4>SMART PROTECTION</h4>
+
+            <p>
+                Helps users recognize
+                potential digital threats.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>SCAMGUARD AI // CYBERSECURITY SYSTEM</p>
+
+        <p class="footer-sub">
+            BUILT WITH PYTHON • FASTAPI • GEMINI AI
+        </p>
+
+        <p class="disclaimer">
+            This tool can make mistakes and cannot guarantee a message is safe. Never share OTPs, passwords or payment details with unverified contacts.
+        </p>
+
+    </footer>
+
+</main>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
