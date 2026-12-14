@@ -5,6 +5,7 @@ from pathlib import Path
 from twilio.twiml.messaging_response import MessagingResponse
 from detector import check_message, get_verdict
 from ai_check import ask_ai
+from ml_check import ml_predict
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
@@ -15,7 +16,7 @@ class Message(BaseModel):
 
 
 
-def combine(rule_verdict, ai_label):
+def combine(rule_verdict, ai_label, ml_label=None):
 
     # Strong rule-based detection
     if rule_verdict == "LIKELY SCAM":
@@ -25,8 +26,9 @@ def combine(rule_verdict, ai_label):
     if ai_label == "scam":
         return "LIKELY SCAM"
 
-    # Either engine detects suspicious activity
-    if rule_verdict.startswith("SUSPICIOUS") or ai_label == "suspicious":
+    # Any engine (rules, AI or trained ML model) detects suspicious activity
+    if (rule_verdict.startswith("SUSPICIOUS") or ai_label == "suspicious"
+            or ml_label in ("scam", "suspicious")):
         return "SUSPICIOUS, be careful"
 
     # AI unavailable: do not claim the message is safe
@@ -48,10 +50,12 @@ def analyze(text):
         ai = {"label": "skipped", "reason": "Rules were already confident"}
     else:
         ai = ask_ai(text)
+    ml = ml_predict(text)
     return {
         "rules": {"score": score, "found": found, "verdict": rule_verdict},
         "ai": ai,
-        "final_verdict": combine(rule_verdict, ai["label"]),
+        "ml": ml,
+        "final_verdict": combine(rule_verdict, ai["label"], ml["label"]),
     }
 
 
