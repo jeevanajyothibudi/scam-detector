@@ -7,3 +7,4 @@ scikit-learn
 joblib
 pandas
 requests
+psycopg[binary]==3.3.10
