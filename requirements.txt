@@ -1,9 +1,9 @@
+
 fastapi
 uvicorn
 google-genai
 python-dotenv
-twilio
-python-multipart
 scikit-learn
 joblib
 pandas
+requests

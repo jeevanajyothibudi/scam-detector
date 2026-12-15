@@ -1,14 +1,14 @@
-from fastapi import FastAPI, Form
-from fastapi.responses import Response
+from fastapi import FastAPI
 from pydantic import BaseModel,Field
 from pathlib import Path
-from twilio.twiml.messaging_response import MessagingResponse
 from detector import check_message, get_verdict
 from ai_check import ask_ai
 from ml_check import ml_predict
 from fastapi.staticfiles import StaticFiles
+from database import init_db, safe_save_scan,get_stats
 
 app = FastAPI()
+init_db()
 
 
 class Message(BaseModel):
@@ -59,11 +59,13 @@ def analyze(text):
     }
 
 
+
 def make_reply(result):
 
     final = result["final_verdict"]
     found = result["rules"]["found"]
     ai = result["ai"]
+    ml = result["ml"]
 
     lines = []
 
@@ -84,18 +86,46 @@ def make_reply(result):
         )
 
     if found:
-        lines.append("Warning signs: " + ", ".join(found))
+        lines.append("\n🔍 Warning signs: " + ", ".join(found))
 
-    if ai["label"] in ("scam", "suspicious"):
-        lines.append("AI says: " + ai["reason"])
+    # Machine Learning Analysis
+    lines.append("\n🧠 Machine Learning Analysis")
 
+    if ml["label"] == "unavailable":
+        lines.append("ML model is currently unavailable.")
+    else:
+        lines.append(f"Prediction: {ml['label'].upper()}")
+
+        probability = ml.get("probability")
+
+        if probability is not None:
+            lines.append(
+                f"Estimated scam probability: {probability * 100:.1f}%"
+            )
+
+    # Gemini AI Analysis
+    lines.append("\n🤖 Gemini AI Analysis")
+
+    if ai["label"] == "skipped":
+        lines.append("Skipped because the rules were already confident.")
+
+    elif ai["label"] == "unavailable":
+        lines.append("AI analysis is currently unavailable.")
+
+    else:
+        lines.append(f"Prediction: {ai['label'].upper()}")
+        lines.append(ai.get("reason", ""))
+
+    # Safety Advice
     if final != "Looks safe":
+        lines.append("\n🛡️ Safety Advice")
         lines.append(
             "Don't click suspicious links, share OTPs or send money. "
             "Report cyber fraud in India at 1930 or cybercrime.gov.in"
         )
 
     return "\n".join(lines)
+
 
 
 
@@ -106,19 +136,17 @@ def home():
 
 @app.post("/check")
 def check(msg: Message):
-    return analyze(msg.text)
+    result = analyze(msg.text)
+
+    safe_save_scan(result, source="website")
+
+    return result
+
+@app.get("/stats")
+def stats():
+    return get_stats()
 
 
-@app.post("/whatsapp")
-def whatsapp(Body: str = Form("")):
-    text = Body.strip()
-    if not text:
-        reply = "Forward me a message and I will check it for scam signs."
-    else:
-        reply = make_reply(analyze(text))
-    resp = MessagingResponse()
-    resp.message(reply)
-    return Response(content=str(resp), media_type="application/xml")
 
 BASE_DIR = Path(__file__).parent
 app.mount("/frontend", StaticFiles(directory=BASE_DIR / "frontend", html=True), name="frontend")

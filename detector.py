@@ -44,16 +44,18 @@ signals = {
     "refund chestham": 3,
     "delivery charges kuda": 2,
 }
+import re
+
 def check_message(text):
     text = text.lower()
     score = 0
     found = []
-    for word in signals:
-        if word in text:
-            score += signals[word]
+    for word, weight in signals.items():
+        pattern = r"\b" + re.escape(word) + r"\b"
+        if re.search(pattern, text):
+            score += weight
             found.append(word)
     return score, found
-
 
 def get_verdict(score):
     if score >= 5:

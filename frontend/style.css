@@ -832,3 +832,76 @@ footer {
     .verdict-top { flex-direction: column; }
     .history-section { padding: 17px; }
 }
+
+
+/* =========================
+   MACHINE LEARNING ANALYSIS
+========================= */
+
+.ml-card {
+    border-color: rgba(66, 186, 255, 0.25);
+    background: rgba(66, 186, 255, 0.035);
+}
+
+.ml-card .engine-kicker {
+    color: #42baff;
+}
+
+.ml-probability {
+    margin-top: 18px;
+}
+
+#result .ml-percentage {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 30px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin: 8px 0 12px;
+}
+
+.ml-progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #24343c;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.ml-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+/* Low estimated risk */
+
+.ml-progress-fill.low-risk {
+    background: linear-gradient(90deg, #168a50, #00ff88);
+}
+
+/* Medium estimated risk */
+
+.ml-progress-fill.medium-risk {
+    background: linear-gradient(90deg, #d97706, #ffd16a);
+}
+
+/* High estimated risk */
+
+.ml-progress-fill.high-risk {
+    background: linear-gradient(90deg, #dc2626, #ff7c86);
+}
+
+.ml-probability .muted-copy {
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Give Gemini analysis the full second row */
+
+@media (min-width: 701px) {
+    .engine-grid .ai-card {
+        grid-column: 1 / -1;
+    }
+}
+

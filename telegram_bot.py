@@ -10,6 +10,7 @@ import time
 import requests
 from dotenv import load_dotenv
 from main import analyze, make_reply
+from database import safe_save_scan
 
 load_dotenv()
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -29,7 +30,9 @@ def build_reply(text):
         return "Please send me a text message to check."
     if text.startswith("/start") or text.startswith("/help"):
         return WELCOME
-    return make_reply(analyze(text[:4000]))
+    result = analyze(text[:4000])
+    safe_save_scan(result, source="telegram")
+    return make_reply(result)
 
 
 def send(chat_id, text):
