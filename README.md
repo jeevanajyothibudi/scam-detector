@@ -1,250 +1,33 @@
+# 🛡️ ScamGuard AI
 
-# 🛡️ ScamGuard AI — Intelligent Scam Detection System
+ScamGuard AI checks suspicious messages through a web app, a FastAPI endpoint or a Telegram bot. It combines weighted rules, a local text classifier and Google Gemini. The examples include Indian payment and recruitment scams, English messages and Telugu written in Latin script.
 
-ScamGuard AI is a hybrid AI-powered scam detection system that identifies potentially fraudulent messages using rule-based detection, machine learning, and Google Gemini AI.
+Try comparing **“Never share your OTP with anyone”** with **“Share your OTP immediately.”** The first is safety advice. The second asks for a secret. The rules distinguish these cases even though both contain the same phrase.
 
-The application provides a web interface, a REST API, and a Telegram bot for detecting suspicious messages, including Indian-style scams and Telugu messages written in English.
+## Run locally
 
-## 🚀 Features
+Use a Python virtual environment. In Windows PowerShell, run
 
-- Weighted rule-based scam detection
-- Machine learning-based text classification
-- Google Gemini AI-powered message analysis
-- Hybrid decision-making system
-- English and transliterated Telugu scam phrase detection
-- Interactive web interface
-- Telegram bot integration
-- REST API with Swagger documentation
-- Explainable scam verdicts and safety recommendations
-- Optimized AI API usage
-
-## SQLite Database Integration
-
-ScamGuard AI uses SQLite to persist scan results
-from both the web application and Telegram bot.
-
-### Features
-
-- Automatic database initialization
-- Persistent scan records
-- Website and Telegram scan tracking
-- Real-time statistics after website scans
-- Database write error handling
-- Privacy-focused storage
-
-### Database Schema
-
-The scan_history table contains:
-
-| Column | Description |
-|---|---|
-| id | Unique scan ID |
-| source | Website or Telegram |
-| rule_score | Rule engine risk score |
-| rule_verdict | Rule engine prediction |
-| ml_label | Machine learning prediction |
-| ml_probability | Estimated scam probability |
-| ai_label | Gemini AI prediction |
-| final_verdict | Combined detection result |
-| created_at | Scan timestamp |
-
-### Statistics API
-
-GET /stats
-
-Returns aggregate scan statistics, including
-total, threat, safe, inconclusive, website
-and Telegram scan counts.
-
-### Privacy and Security
-
-- Raw messages are not stored in the database.
-- Telegram chat IDs are not stored.
-- API keys are managed through environment variables.
-- Local database files are excluded from GitHub.
-
-
-## 🏗️ System Architecture
-
-```mermaid
-flowchart TD
-    A[User] --> B[Web Interface]
-    A --> C[Telegram Bot]
-    B --> D[FastAPI REST API]
-    D --> E[Message Analysis Engine]
-    C --> E
-    E --> F[Rule-Based Detector]
-    E --> G[Machine Learning Model]
-    E --> H[Gemini AI]
-    F --> I[Hybrid Decision Engine]
-    G --> I
-    H --> I
-    I --> J[Final Scam Verdict]
-    J --> K[Warning Signs and Safety Advice]
-```
-
-## 🧠 How It Works
-
-ScamGuard AI combines three independent detection engines.
-
-| Engine | Technology | Purpose |
-|---|---|---|
-| Rule-Based Engine | Python, weighted phrase matching | Detects known scam patterns |
-| Machine Learning | TF-IDF + Multinomial Naive Bayes | Classifies messages using learned patterns |
-| Generative AI | Google Gemini | Provides contextual analysis and reasoning |
-
-### Hybrid Decision Logic
-
-- **LIKELY SCAM:** Rules confidently detect a scam or Gemini classifies the message as a scam.
-- **SUSPICIOUS:** Any engine identifies suspicious signals, or the ML model predicts a scam without stronger confirmation.
-- **INCONCLUSIVE:** AI is unavailable and the other engines provide insufficient evidence.
-- **LOOKS SAFE:** No significant scam indicators are detected and AI returns a safe classification.
-
-The ML model alone cannot produce a LIKELY SCAM verdict because its training data consists primarily of English SMS messages.
-
-Gemini analysis is skipped when the rule engine is already confident, reducing API usage.
-
-## 🛠️ Technology Stack
-
-| Category | Technologies |
-|---|---|
-| Programming Language | Python |
-| Backend | FastAPI |
-| ASGI Server | Uvicorn |
-| Frontend | HTML5, CSS3, JavaScript |
-| Generative AI | Google Gemini API |
-| Machine Learning | Scikit-learn |
-| NLP | TF-IDF, Unigrams, Bigrams |
-| Classification | Multinomial Naive Bayes |
-| Model Comparison | Logistic Regression |
-| Data Processing | Pandas |
-| Model Serialization | Joblib |
-| Messaging Platform | Telegram Bot API |
-| HTTP Communication | Requests |
-| Configuration | Python-dotenv |
-| Version Control | Git, GitHub |
-| API Documentation | Swagger UI |
-|SQLite|
-
-## 📊 Machine Learning Model
-
-### Problem Statement
-
-Binary text classification:
-
-- Scam / Spam
-- Safe / Legitimate
-
-### Dataset
-
-The training dataset contains:
-
-- 5,193 unique messages
-- 665 scam/spam messages (12.8%)
-- 4,528 legitimate messages
-- Public SMS Spam Collection dataset
-- 24 custom Indian-style messages, including transliterated Telugu
-
-Duplicate messages were removed before training.
-
-### Model Development
-
-1. Data collection and preprocessing
-2. Duplicate removal
-3. Stratified 80:20 train-test split
-4. TF-IDF feature extraction
-5. Unigram and bigram generation
-6. Multinomial Naive Bayes training
-7. Logistic Regression training
-8. Model comparison using precision, recall and F1-score
-9. Selection of the best-performing model
-10. Retraining on the complete dataset and model serialization
-
-### Model Evaluation
-
-Results on the 1,039-message evaluation split:
-
-| Model | Precision | Recall | F1-Score | False Negatives | False Positives |
-|---|---:|---:|---:|---:|---:|
-| Multinomial Naive Bayes | 100% | 86.5% | 92.7% | 18 | 0 |
-| Logistic Regression | 90.4% | 92.5% | 91.4% | 10 | 13 |
-
-**Selected Model:** Multinomial Naive Bayes
-
-The selected model achieved approximately 98% accuracy on the evaluation split.
-
-However, accuracy alone is not sufficient because approximately 87% of the dataset consists of legitimate messages.
-
-Naive Bayes produced no false positives on this split but missed 18 scam messages. Logistic Regression detected more scams but produced 13 false positives.
-
-Since this evaluation split was also used for model selection, an independent unseen test dataset is required for a more reliable final performance estimate.
-
-These metrics describe the ML classifier, not the complete hybrid detection system.
-
-## 📂 Project Structure
-
-```text
-scam-detector/
-│
-├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
-├── main.py
-├── detector.py
-├── ai_check.py
-├── ml_check.py
-├── train_model.py
-├── telegram_bot.py
-├── test_cases.py
-├── test_gemini.py
-├── my_messages.csv
-├── scam_model.joblib
-├── requirements.txt
-├── .gitignore
-└── database.py
-└── README.md
-```
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the repository
-
-```bash
+```powershell
 git clone https://github.com/jeevanajyothibudi/scam-detector.git
 cd scam-detector
-```
-
-### 2. Install dependencies
-
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
-### 3. Configure environment variables
+Create a local `.env` file in the project root. Keep credentials out of Git.
 
-Create a `.env` file in the project root directory.
-
-```env
+```dotenv
 GEMINI_API_KEY=your-gemini-api-key
 GEMINI_MODEL=your-gemini-model-id
-TELEGRAM_BOT_TOKEN=your-telegram-bot-token
+TELEGRAM_BOT_TOKEN=
+DATABASE_URL=
 ```
 
-Never commit API keys, bot tokens, or the `.env` file to GitHub.
+Set both Gemini variables for contextual analysis. Add a bot token for Telegram. Leave `DATABASE_URL` blank for local SQLite or set it to a Neon PostgreSQL connection string. A configured but unreachable database can interrupt startup.
 
-### 4. Train the ML model (Optional)
-
-The repository includes a trained model.
-
-To retrain it:
-
-```bash
-python train_model.py
-```
-
-This downloads the SMS dataset if required, trains the models, evaluates their performance, and generates `scam_model.joblib`.
+The app loads `scam_model_v2.joblib` at startup. Only load trusted model files. If loading fails, check the terminal and the ML status in the response.
 
 ## 🌐 Run the Web Application
 
@@ -289,123 +72,65 @@ The Telegram bot imports the shared analysis functions directly from the backend
 
 The bot must remain running to receive and respond to messages.
 
-### Example Telegram Interaction
+## API and privacy
 
-**User:**
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /` | Check whether the API is running |
+| `POST /check` | Submit a message and get rules, AI, ML and the final verdict |
+| `GET /stats` | View aggregate scan counts by outcome and source |
 
-Congratulations! You have won a free laptop.
-Pay registration fee to claim your prize.
-
-**ScamGuard AI:**
-
-> ⚠️ LIKELY SCAM
->
-> Warning signs: you have won, free laptop, prize, registration fee
->
-> Don't click suspicious links, share OTPs or send money.
-> Report cyber fraud in India at 1930 or cybercrime.gov.in.
-
-## 🔌 REST API
-
-### Analyze a Message
-
-**Endpoint:** `POST /check`
-
-**Content-Type:** `application/json`
-
-Example request:
+Try this request body in Swagger under **POST /check**.
 
 ```json
-{
-  "text": "Your KYC will expire today. Click here to update"
-}
+{"text": "Never share your OTP with anyone"}
 ```
 
-Illustrative response:
+The website and Telegram bot display the ML prediction alongside the final verdict. The scan history table stores the source, scores, labels, verdicts and timestamp. It omits the original message. Gemini may receive the message for analysis, and Telegram handles messages submitted through the bot. Use fictional examples and omit passwords, real OTPs and financial details.
 
-```json
-{
-  "rules": {
-    "score": 4,
-    "found": ["kyc", "click here"],
-    "verdict": "SUSPICIOUS, be careful"
-  },
-  "ai": {
-    "label": "scam",
-    "reason": "Potential KYC phishing attempt"
-  },
-  "ml": {
-    "label": "scam",
-    "probability": 0.977
-  },
-  "final_verdict": "LIKELY SCAM"
-}
-```
+## How the verdict works
 
-Actual AI reasoning and ML probabilities may vary.
+1. [detector.py](detector.py) scores phrases. A score of 5 or more produces **LIKELY SCAM** and skips Gemini.
+2. [ai_check.py](ai_check.py) asks Gemini about other messages. A scam verdict from Gemini also produces **LIKELY SCAM**.
+3. [ml_check.py](ml_check.py) uses logistic regression with word TF-IDF (1–2 grams) and character TF-IDF (3–5 grams). Scores from 0.45 up to 0.80 trigger a suspicious label. Scores of 0.80 or higher trigger the ML scam label. These scores are model outputs, not verified odds of fraud.
+4. [main.py](main.py) combines the results. An ML warning alone produces **SUSPICIOUS**. Recognized standalone OTP advice can receive **Looks safe** when rules are clear, Gemini says safe and ML says suspicious. Additional instructions fall outside this exception. If Gemini is unavailable and no warning fires, the result is **INCONCLUSIVE**.
 
-## 🧪 Testing
+## Evaluation
 
-Run the labelled message tests:
+The training run used 5,493 distinct messages from the [SMS spam collection](https://github.com/justmarkham/pycon-2016-tutorial/blob/master/data/sms.tsv) and 324 custom examples. The positive training class includes both spam and scams.
 
-```bash
-python test_cases.py
-```
+The following results are from the same 100 synthetic challenge messages, with 50 scams and 50 genuine examples. Both models used a 0.45 warning threshold. Suspicious and scam labels both count as warnings.
 
-Test Gemini connectivity:
+| ML model | Accuracy | Precision | Recall | F1 | Missed scams | False alarms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| V1 · Word TF-IDF + Naive Bayes | 84% | 84% | 84% | 84% | 8 | 8 |
+| V2 · Hybrid TF-IDF + Logistic Regression | 88% | 81.67% | 98% | 89.09% | 1 | 11 |
 
-```bash
-python test_gemini.py
-```
+V2 caught seven more scams and flagged three more genuine messages. The challenge set informed development, so these figures describe a synthetic benchmark. Real-world accuracy remains unverified.
 
-Evaluate and retrain the ML model:
+In a separate **10-message combined-engine pilot**, the app caught all five scams and flagged two of five genuine messages. Gemini was unavailable once. This small run does not establish overall performance.
 
-```bash
-python train_model.py
-```
+### Reproduce the checks
 
-The application has also been manually tested through Telegram using:
+Run scripts from the project root. If `sms.tsv` is missing, `python train_model.py` downloads it and rebuilds V1. Training scripts overwrite their respective model files.
 
-- Fake prize messages
-- KYC phishing messages
-- OTP-related scams
-- Transliterated Telugu scam messages
-- Normal conversational messages
+| Command | Purpose |
+| --- | --- |
+| `python detector.py` | Try the rules interactively |
+| `python ml_check.py` | Check V2 loading and sample predictions |
+| `python evaluate.py` | Run the 20-message regression set |
+| `python independent_evaluate.py` | Evaluate the active ML model on the synthetic challenge set |
+| `python compare_models.py` | Compare V1 and V2 on the same messages |
+| `python combined_evaluate.py` | Run the 10-message pilot using the shared analysis function. This can consume Gemini quota |
+| `python train_model_v2.py` | Compare four pipelines by validation F1 and refit the winner on all training data |
+| `python threshold_optimizer.py` | Compare warning thresholds using five-fold cross-validation |
 
-Some test messages were previously used to tune the rules and train the ML model. Therefore, their results should not be treated as independent accuracy measurements.
+Restart the web and bot processes after retraining. The current threshold prioritizes recall. False alarms can occur on financial notifications and conversations about fraud.
 
-## ⚠️ Limitations
+## Remaining work
 
-- ScamGuard AI cannot guarantee that a message is safe.
-- The ML model is trained primarily on older English SMS data.
-- New Indian scam patterns may not be detected.
-- Rule-based detection depends on known phrases.
-- Gemini analysis depends on API availability and quota.
-- Messages may be sent to Google Gemini for analysis.
-- Telegram messages pass through Telegram's infrastructure.
-- Users should avoid submitting passwords, OTPs, banking details, or other sensitive personal information.
-- The Telegram bot is not yet hosted for continuous availability.
-
-## 🗺️ Development Roadmap
-
-- [x] Weighted rule-based scam detection
-- [x] FastAPI REST API
-- [x] Google Gemini AI integration
-- [x] Responsive web interface
-- [x] Machine learning classifier
-- [x] TF-IDF feature extraction
-- [x] Model comparison and evaluation
-- [x] Transliterated Telugu scam phrase detection
-- [x] Telegram bot integration
-- [x] Telegram bot live testing
-- [x] Removal of legacy Twilio integration
-- [ ] Display ML predictions on the web interface
-- [ ] Display ML predictions in Telegram replies
-- [ ] Database integration with privacy safeguards
-- [ ] Expand Indian-style scam training dataset
-- [ ] Independent unseen test dataset
-- [ ] Cloud deployment
-- [ ] Continuous Telegram bot availability
+- Evaluate the combined system on independently sourced, anonymized messages.
+- Deploy the API and keep the Telegram polling process running continuously.
 
 ## 🔐 Disclaimer
 
