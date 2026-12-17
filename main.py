@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel,Field
 from pathlib import Path
-from detector import check_message, get_verdict
+from detector import check_message, get_verdict, is_otp_safety_advice
 from ai_check import ask_ai
 from ml_check import ml_predict
 from fastapi.staticfiles import StaticFiles
@@ -15,27 +15,38 @@ class Message(BaseModel):
     text: str = Field(max_length=10000)
 
 
-
-def combine(rule_verdict, ai_label, ml_label=None):
+def combine(rule_verdict, ai_label, ml_label=None, text=""):
 
     # Strong rule-based detection
     if rule_verdict == "LIKELY SCAM":
         return "LIKELY SCAM"
 
-    # AI detects scam
+    # Gemini detects a scam
     if ai_label == "scam":
         return "LIKELY SCAM"
 
-    # Any engine (rules, AI or trained ML model) detects suspicious activity
-    if (rule_verdict.startswith("SUSPICIOUS") or ai_label == "suspicious"
-            or ml_label in ("scam", "suspicious")):
+    # Recognized standalone OTP safety advice
+    if (
+        is_otp_safety_advice(text)
+        and rule_verdict == "Looks safe"
+        and ai_label == "safe"
+        and ml_label == "suspicious"
+    ):
+        return "Looks safe"
+
+    # Suspicious detection
+    if (
+        rule_verdict.startswith("SUSPICIOUS")
+        or ai_label == "suspicious"
+        or ml_label in ("scam", "suspicious")
+    ):
         return "SUSPICIOUS, be careful"
 
-    # AI unavailable: do not claim the message is safe
+    # Gemini unavailable
     if ai_label == "unavailable":
         return "INCONCLUSIVE - AI unavailable"
 
-    # Both assessments found no warning signs
+    # No warning signs detected
     if ai_label == "safe":
         return "Looks safe"
 
@@ -55,7 +66,12 @@ def analyze(text):
         "rules": {"score": score, "found": found, "verdict": rule_verdict},
         "ai": ai,
         "ml": ml,
-        "final_verdict": combine(rule_verdict, ai["label"], ml["label"]),
+        "final_verdict": combine(
+    rule_verdict,
+    ai["label"],
+    ml["label"],
+    text
+),
     }
 
 

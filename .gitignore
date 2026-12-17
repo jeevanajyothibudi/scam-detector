@@ -26,3 +26,24 @@ env/
 
 # Downloaded training dataset
 sms.tsv
+
+# Evaluation results
+combined_incorrect.csv
+combined_results.csv
+incorrect_predictions.csv
+independent_results.csv
+model_comparison.csv
+model_predictions_comparison.csv
+threshold_results.csv
+
+# Backup files
+*_backup.csv
+
+# Temporary scripts
+fix_dataset.py
+
+# Environment and database
+.env
+*.db
+__pycache__/
+.venv/
