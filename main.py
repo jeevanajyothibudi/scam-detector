@@ -21,28 +21,31 @@ def combine(rule_verdict, ai_label, ml_label=None, text=""):
     if rule_verdict == "LIKELY SCAM":
         return "LIKELY SCAM"
 
-    # Gemini detects a scam
+    # Gemini identifies a scam
     if ai_label == "scam":
         return "LIKELY SCAM"
 
-    # Recognized standalone OTP safety advice
-    if (
-        is_otp_safety_advice(text)
-        and rule_verdict == "Looks safe"
-        and ai_label == "safe"
-        and ml_label == "suspicious"
-    ):
-        return "Looks safe"
-
-    # Suspicious detection
+    # Suspicious rules or AI findings
     if (
         rule_verdict.startswith("SUSPICIOUS")
         or ai_label == "suspicious"
-        or ml_label in ("scam", "suspicious")
     ):
         return "SUSPICIOUS, be careful"
 
-    # Gemini unavailable
+    # Strong ML warning
+    if ml_label == "scam":
+        return "SUSPICIOUS, be careful"
+
+    # Resolve low-confidence ML warnings
+    # using rules and contextual AI analysis
+    if ml_label == "suspicious":
+
+        if rule_verdict == "Looks safe" and ai_label == "safe":
+            return "Looks safe"
+
+        return "SUSPICIOUS, be careful"
+
+    # AI unavailable
     if ai_label == "unavailable":
         return "INCONCLUSIVE - AI unavailable"
 
@@ -51,8 +54,6 @@ def combine(rule_verdict, ai_label, ml_label=None, text=""):
         return "Looks safe"
 
     return "INCONCLUSIVE"
-
-
 
 def analyze(text):
     score, found = check_message(text)

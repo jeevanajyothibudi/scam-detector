@@ -54,6 +54,19 @@ signals = {
     "block avutundi": 3,
     "refund chestham": 3,
     "delivery charges kuda": 2,
+
+        # Investment scam indicators
+    "double your money": 3,
+    "triple your money": 4,
+    "guaranteed returns": 2,
+    "guaranteed daily profits": 3,
+    "risk free investment": 3,
+
+    # Transliterated Telugu investment scams
+    "paisalu pedithe": 2,
+    "moodu retlu": 3,
+    "dabbu double": 3,
+    "double chesi istham": 3,
 }
 
 
@@ -79,10 +92,24 @@ def is_otp_safety_advice(text):
         )
     )
 
+def is_general_safety_advice(text):
 
-# ==========================================
-# RULE-BASED MESSAGE ANALYSIS
-# ==========================================
+    pattern = (
+        r"(?:please\s+)?"
+        r"(?:never|do not|don't|don’t)\s+"
+        r"(?:send money|share your otp|send otp|"
+        r"share your password|trust advertisements)"
+        r"[^.!?\n]*[.!]?"
+    )
+
+    return bool(
+        re.fullmatch(
+            pattern,
+            text.strip(),
+            flags=re.IGNORECASE
+        )
+    )
+
 
 def check_message(text):
 
@@ -91,7 +118,8 @@ def check_message(text):
     score = 0
     found = []
 
-    safety_advice = is_otp_safety_advice(text)
+    otp_advice = is_otp_safety_advice(text)
+    general_advice = is_general_safety_advice(text)
 
     for word, weight in signals.items():
 
@@ -99,10 +127,17 @@ def check_message(text):
 
         if re.search(pattern, text):
 
-            # Ignore OTP signals in standalone safety advice
-            if safety_advice and word in (
+            if otp_advice and word in (
                 "share your otp",
                 "send otp"
+            ):
+                continue
+
+            if general_advice and word in (
+                "send money",
+                "share your otp",
+                "send otp",
+                "guaranteed daily profits"
             ):
                 continue
 
@@ -110,7 +145,6 @@ def check_message(text):
             found.append(word)
 
     return score, found
-
 
 # ==========================================
 # VERDICT GENERATION
